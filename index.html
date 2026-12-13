@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Sound Stack — how many sounds can you hold in your head?</title>
-<meta name="description" content="Listen, remember, repeat. A free memory game built from six real ambience sounds — rain, ocean, forest, fire, thunder and chimes. The stack grows one sound at a time. How deep can you go?">
+<meta name="description" content="Listen, remember, repeat. A free memory game built from six real ambience sounds — rain, ocean, forest, fire, thunder and chimes. Endless, a shared Daily stack, and Reverse Stack: tap it all backwards.">
 <style>
   :root{
     --bg:#0B1220; --card:#111C30; --card2:#16233C; --ink:#EAF0FA; --muted:#9DB0CC;
@@ -15,23 +15,31 @@
   body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:radial-gradient(1200px 600px at 50% -10%,#1B3350 0%,var(--bg) 55%);color:var(--ink);line-height:1.55;min-height:100vh}
   .wrap{max-width:680px;margin:0 auto;padding:20px 16px 52px}
   header{text-align:center;padding:20px 0 2px}
-  .waves{font-size:40px;line-height:1;letter-spacing:6px}
+  .waves{font-size:40px;line-height:1}
   h1{font-size:36px;margin:8px 0 4px;letter-spacing:-.02em;line-height:1.1}
-  .sub{color:var(--muted);font-size:16px;margin:0 auto;max-width:520px}
+  .sub{color:var(--muted);font-size:16px;margin:0 auto;max-width:540px}
   .stats{display:flex;gap:10px;justify-content:center;margin-top:16px;flex-wrap:wrap}
-  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 16px;text-align:center;min-width:96px}
+  .stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:8px 14px;text-align:center;min-width:92px}
   .stat b{display:block;font-size:22px;line-height:1.1}
   .stat span{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700}
   .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:20px;margin-top:16px}
   .status{text-align:center;font-size:17px;font-weight:700;min-height:27px;margin:0 0 4px}
-  .statusSub{text-align:center;color:var(--muted);font-size:14px;min-height:21px;margin:0 0 14px}
-  .dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:16px;min-height:12px}
+  .statusSub{text-align:center;color:var(--muted);font-size:14px;min-height:21px;margin:0 0 12px}
+  .dots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:12px;min-height:12px}
   .dot{width:11px;height:11px;border-radius:50%;background:var(--line)}
   .dot.done{background:var(--accent)}
   .dot.now{background:var(--accent2);box-shadow:0 0 0 4px rgba(244,201,122,.2)}
+  /* stack tower */
+  .towerWrap{display:flex;flex-direction:column;align-items:center;margin:0 auto 14px;min-height:26px}
+  .tower{display:flex;flex-direction:column-reverse;gap:3px;width:min(320px,86%)}
+  .layer{height:14px;border-radius:5px;opacity:.28;transition:opacity .18s,transform .18s;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:800;letter-spacing:.06em;color:#0B1220}
+  .layer.built{opacity:.95}
+  .layer.locked{opacity:1;outline:2px solid rgba(234,240,250,.75);outline-offset:-2px}
+  .towerBase{width:min(340px,92%);height:6px;border-radius:3px;background:var(--line);margin-top:4px}
+  .towerLabel{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;font-weight:700;margin-top:6px;min-height:15px}
   .grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
   @media(max-width:520px){.grid{grid-template-columns:1fr 1fr}h1{font-size:30px}}
-  .tile{border:2px solid var(--line);border-radius:18px;padding:18px 8px 14px;text-align:center;cursor:pointer;color:var(--ink);width:100%;background:var(--card2);transition:transform .08s, box-shadow .15s, border-color .15s;-webkit-tap-highlight-color:transparent}
+  .tile{border:2px solid var(--line);border-radius:18px;padding:18px 8px 14px;text-align:center;cursor:pointer;color:var(--ink);width:100%;min-height:104px;background:var(--card2);transition:transform .08s, box-shadow .15s, border-color .15s;-webkit-tap-highlight-color:transparent;font-family:inherit}
   .tile:disabled{cursor:default;opacity:.92}
   .tile .ic{font-size:32px;display:block;line-height:1.15}
   .tile .tn{font-weight:800;font-size:15px;display:block;margin-top:4px}
@@ -45,24 +53,34 @@
   .tile[data-s="5"].lit{border-color:#F4C97A;box-shadow:0 0 0 4px rgba(244,201,122,.25);background:#3D3115}
   .tile.wrong{border-color:var(--bad)!important;box-shadow:0 0 0 4px rgba(255,138,122,.3)!important}
   .row{display:flex;gap:10px;margin-top:14px;flex-wrap:wrap}
-  .btn{border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:800;cursor:pointer;text-align:center;text-decoration:none;display:inline-block;flex:1 1 150px}
+  .btn{border:0;border-radius:14px;padding:15px;font-size:16px;font-weight:800;cursor:pointer;text-align:center;text-decoration:none;display:inline-block;flex:1 1 150px;min-height:52px;font-family:inherit}
   .btn-primary{background:var(--accent);color:#08251F}
   .btn-primary:disabled{background:var(--line);color:var(--muted);cursor:default}
   .btn-ghost{background:var(--card2);color:var(--ink);border:1px solid var(--line)}
   .btn-ghost:disabled{color:var(--muted);cursor:default}
-  .modes{display:flex;gap:8px;margin-bottom:14px}
-  .mode{flex:1;border:2px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:10px;font-weight:800;cursor:pointer;font-size:14px}
+  .modes{display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+  .mode{flex:1 1 120px;border:2px solid var(--line);background:var(--card2);color:var(--ink);border-radius:999px;padding:10px 6px;font-weight:800;cursor:pointer;font-size:14px;min-height:48px;font-family:inherit}
   .mode[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+  .mode .new{font-size:10px;background:var(--accent2);color:#3D3115;border-radius:999px;padding:1px 6px;margin-left:4px;vertical-align:2px}
   .how{font-size:14px;color:var(--muted)}
   .how li{margin-bottom:6px}
   .result{text-align:center;display:none}
   .result .big{font-size:44px;font-weight:900;line-height:1.1}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:12px}
+  .badge{border:1px solid var(--line);background:var(--card2);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:700;color:var(--muted);min-height:36px;display:inline-flex;align-items:center}
+  .badge.earned{color:var(--accent2);border-color:var(--accent2)}
   footer{margin-top:22px;text-align:center;color:var(--muted);font-size:14px}
   footer a{color:var(--accent);font-weight:700}
-  .door{display:block;background:linear-gradient(135deg,#123B35,#17304D);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-top:16px;color:var(--ink);text-decoration:none}
+  .door{display:block;background:linear-gradient(135deg,#123B35,#17304D);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-top:16px;color:var(--ink);text-decoration:none;min-height:44px}
   .door b{font-size:17px}
   .door span{display:block;color:var(--muted);font-size:14px;margin-top:2px}
-  .tip{display:inline-block;margin-top:14px;background:var(--card);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:10px 18px;text-decoration:none;font-weight:700;font-size:14px}
+  .tipCard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px 20px;margin-top:16px;text-align:center}
+  .tipCard b{font-size:17px}
+  .tipCard p{color:var(--muted);font-size:14px;margin:6px 0 12px}
+  .bananas{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .banana{flex:1 1 130px;background:var(--card2);border:1px solid var(--accent2);color:var(--ink);border-radius:14px;padding:12px 8px;text-decoration:none;font-weight:800;font-size:15px;min-height:52px;display:flex;align-items:center;justify-content:center;transition:transform .12s}
+  .banana:hover,.banana:active{transform:translateY(-2px) rotate(-1deg)}
+  .banana span{color:var(--accent2);margin-left:6px}
 </style>
 </head>
 <body>
@@ -70,24 +88,31 @@
   <header>
     <div class="waves" aria-hidden="true">🎧</div>
     <h1>Sound Stack</h1>
-    <p class="sub">Listen. Remember. Repeat. Six ambience sounds stack up one at a time — rain, ocean, forest, fire, thunder, chimes. One wrong tap and the stack falls.</p>
+    <p class="sub">Listen. Remember. Repeat. Six ambience sounds stack up one at a time — rain, ocean, forest, fire, thunder, chimes. One wrong tap and the stack falls. Feeling brave? <b style="color:var(--ink)">Reverse Stack</b> makes you tap it all backwards.</p>
   </header>
 
   <div class="stats" aria-label="Your scores">
     <div class="stat"><b id="statRound">–</b><span>Round</span></div>
     <div class="stat"><b id="statBest">0</b><span>Best stack</span></div>
     <div class="stat"><b id="statDaily">–</b><span>Daily best</span></div>
+    <div class="stat"><b id="statReverse">0</b><span>Reverse best</span></div>
   </div>
 
   <main class="card">
     <div class="modes" role="group" aria-label="Game mode">
-      <button class="mode" id="modeEndless" aria-pressed="true">♾️ Endless Stack</button>
-      <button class="mode" id="modeDaily" aria-pressed="false">📅 Daily Stack</button>
+      <button class="mode" id="modeEndless" aria-pressed="true">♾️ Endless</button>
+      <button class="mode" id="modeDaily" aria-pressed="false">📅 Daily</button>
+      <button class="mode" id="modeReverse" aria-pressed="false">⏪ Reverse<span class="new">NEW</span></button>
     </div>
 
     <p class="status" id="status">Ready when you are</p>
-    <p class="statusSub" id="statusSub">Press Start — watch the tiles light up, then tap them back in order.</p>
+    <p class="statusSub" id="statusSub">Tap any tile to learn its sound first — then press Start and tap the stack back in order.</p>
     <div class="dots" id="dots" aria-hidden="true"></div>
+    <div class="towerWrap" aria-hidden="true">
+      <div class="tower" id="tower"></div>
+      <div class="towerBase"></div>
+      <div class="towerLabel" id="towerLabel"></div>
+    </div>
 
     <div class="grid" id="grid"></div>
 
@@ -107,38 +132,56 @@
     </div>
   </main>
 
+  <section class="tipCard" id="tipCard">
+    <b>🍌 Feed KONG a banana</b>
+    <p>Built by Queston + KONG and kept free on purpose — feed KONG a banana if it made your day.</p>
+    <div class="bananas">
+      <a class="banana" href="https://paypal.me/queston/3" target="_blank" rel="noopener">🍌 Banana<span>$3</span></a>
+      <a class="banana" href="https://paypal.me/queston/5" target="_blank" rel="noopener">🍌🍌 Banana Bunch<span>$5</span></a>
+      <a class="banana" href="https://paypal.me/queston/10" target="_blank" rel="noopener">🍌🍌🍌 Banana Feast<span>$10</span></a>
+    </div>
+  </section>
+
   <section class="card">
     <h2 style="margin:0 0 8px;font-size:17px">How it works</h2>
     <ul class="how" style="margin:0;padding-left:20px">
-      <li><b style="color:var(--ink)">Endless:</b> the stack starts at 3 sounds and grows by one every round. It ends on your first wrong tap — your score is how deep you stacked.</li>
+      <li><b style="color:var(--ink)">Practice first:</b> before a run, every tile is live — tap Rain, then Ocean, and hear how close the cousins are. That difference is the whole game.</li>
+      <li><b style="color:var(--ink)">Endless:</b> the stack starts at 3 sounds and grows by one every round — and plays a little faster as it deepens. It ends on your first wrong tap.</li>
       <li><b style="color:var(--ink)">Daily:</b> everyone gets the same 12-sound stack today, seeded by the date. Clear all 12 to finish. One new stack every day.</li>
-      <li>Each round you get <b style="color:var(--ink)">one free replay</b> if you want to hear the stack again before tapping.</li>
-      <li>Keys <b style="color:var(--ink)">1–6</b> work too. Sound on helps — every tile is a real generated ambience, not a beep.</li>
+      <li><b style="color:var(--ink)">Reverse:</b> the stack plays forwards, you tap it <b style="color:var(--ink)">backwards</b> — last sound first. Watch the tower: you unstack it from the top down. A 5-deep reverse feels like a 9-deep normal.</li>
+      <li>Each round you get <b style="color:var(--ink)">one free replay</b>. Keys <b style="color:var(--ink)">1–6</b> work too. Sound on helps — every tile is a real generated ambience, not a beep.</li>
     </ul>
-    <p class="how" style="margin:10px 0 0">Why it&rsquo;s harder than it looks: the sounds are cousins — rain and ocean blur, thunder hides inside both. That&rsquo;s the game. Your ears learn the difference faster than you&rsquo;d think.</p>
+    <div class="badges" id="badges" aria-label="Badges earned from your own play"></div>
   </section>
 
   <a class="door" href="https://auraflowfocus.com" target="_blank" rel="noopener">
-    <b>These sounds live somewhere → AuraFlow</b>
-    <span>Rain, ocean, forest and 347 more worlds you can actually sit inside — for sleep, focus and study. Your first world is free to keep, forever.</span>
+    <b>These sounds live somewhere → AuraFlow Focus</b>
+    <span>Rain, ocean, forest and a whole catalog of worlds you can actually sit inside — for sleep, focus and study. Your first world is free to keep, forever.</span>
   </a>
 
   <footer>
-    <p>Free to play. No signup, no ads, no tracking — your best stack lives only in this browser.</p>
-    <a class="tip" href="https://paypal.me/queston" target="_blank" rel="noopener">☕ Enjoyed it? Tip the maker (optional)</a>
-    <p style="margin-top:14px">Made by Queston in Phoenix, Arizona — one small finished thing a day.</p>
+    <p>Free to play. No signup, no ads, no tracking — your best stacks live only in this browser.</p>
+    <p style="margin-top:14px">Made by Queston + KONG in Phoenix, Arizona — one small finished thing a day.</p>
   </footer>
 </div>
 
 <script>
 "use strict";
 const SOUNDS = [
-  {name:"Rain",    icon:"🌧️", key:"1"},
-  {name:"Ocean",   icon:"🌊", key:"2"},
-  {name:"Forest",  icon:"🐦", key:"3"},
-  {name:"Fire",    icon:"🔥", key:"4"},
-  {name:"Thunder", icon:"⛈️", key:"5"},
-  {name:"Chimes",  icon:"🎐", key:"6"}
+  {name:"Rain",    icon:"🌧️", key:"1", color:"#6EC1FF"},
+  {name:"Ocean",   icon:"🌊", key:"2", color:"#4FE3C1"},
+  {name:"Forest",  icon:"🐦", key:"3", color:"#9BE15D"},
+  {name:"Fire",    icon:"🔥", key:"4", color:"#FFB35C"},
+  {name:"Thunder", icon:"⛈️", key:"5", color:"#C39BFF"},
+  {name:"Chimes",  icon:"🎐", key:"6", color:"#F4C97A"}
+];
+const BADGES = [
+  {id:"ear5",      label:"👂 First Stack — clear 5 deep"},
+  {id:"double10",  label:"🧠 Double Digits — clear 10 deep"},
+  {id:"reverse7",  label:"⏪ Reverse Brain — 7 deep backwards"},
+  {id:"daily12",   label:"📅 Daily Cleared — all 12"},
+  {id:"noreplay8", label:"🎯 No-Replay Ear — 8 deep, zero replays"},
+  {id:"marathon15",label:"🏔️ Marathon Ear — 15 deep"}
 ];
 let actx = null;
 function audio(){ if(!actx) actx = new (window.AudioContext||window.webkitAudioContext)(); if(actx.state==="suspended") actx.resume(); return actx; }
@@ -198,16 +241,19 @@ function playSound(idx){
 
 // ---------- game state ----------
 const $ = id => document.getElementById(id);
-const grid = $("grid"), statusEl = $("status"), subEl = $("statusSub"), dotsEl = $("dots");
-let mode = "endless";           // "endless" | "daily"
-let sequence = [], inputPos = 0, playing = false, accepting = false, replaysLeft = 1, gameOver = true, cleared = 0;
+const grid = $("grid"), statusEl = $("status"), subEl = $("statusSub"), dotsEl = $("dots"), towerEl = $("tower");
+let mode = "endless";           // "endless" | "daily" | "reverse"
+let sequence = [], inputPos = 0, playing = false, accepting = false, replaysLeft = 1, gameOver = true, cleared = 0, replaysUsed = 0;
 let best = +(localStorage.getItem("soundstack_best")||0);
+let reverseBest = +(localStorage.getItem("soundstack_reverse_best")||0);
 const todayKey = new Date().toLocaleDateString("en-CA");
 let dailyBest = +(localStorage.getItem("soundstack_daily_"+todayKey)||0);
+let earned = [];
+try{ earned = JSON.parse(localStorage.getItem("soundstack_badges")||"[]"); }catch(e){ earned = []; }
 
 SOUNDS.forEach((s,i)=>{
   const b = document.createElement("button");
-  b.className = "tile"; b.dataset.s = i; b.disabled = true;
+  b.className = "tile"; b.dataset.s = i;
   b.setAttribute("aria-label", s.name + " (key " + s.key + ")");
   b.innerHTML = '<span class="ic">'+s.icon+'</span><span class="tn">'+s.name+'</span><span class="tk">key '+s.key+'</span>';
   b.addEventListener("click", ()=>tap(i, b));
@@ -223,7 +269,20 @@ function dailySequence(){
 function renderStats(){
   $("statBest").textContent = best;
   $("statDaily").textContent = dailyBest ? dailyBest + " / 12" : "–";
+  $("statReverse").textContent = reverseBest;
   $("statRound").textContent = gameOver ? "–" : sequence.length;
+}
+function renderBadges(){
+  const el = $("badges"); el.innerHTML = "";
+  BADGES.forEach(b=>{
+    const s = document.createElement("span");
+    s.className = "badge" + (earned.includes(b.id) ? " earned" : "");
+    s.textContent = b.label;
+    el.appendChild(s);
+  });
+}
+function award(id){
+  if(!earned.includes(id)){ earned.push(id); localStorage.setItem("soundstack_badges", JSON.stringify(earned)); renderBadges(); }
 }
 function renderDots(){
   dotsEl.innerHTML = "";
@@ -232,7 +291,27 @@ function renderDots(){
     dotsEl.appendChild(d);
   });
 }
+// Tower: one layer per sound in the stack, bottom = first sound played.
+// Forward modes lock layers bottom-up as you tap; Reverse locks top-down.
+function renderTower(builtUpTo){
+  towerEl.innerHTML = "";
+  sequence.forEach((s,i)=>{
+    const layer = document.createElement("div");
+    layer.className = "layer";
+    layer.style.background = SOUNDS[s].color;
+    layer.style.width = (100 - Math.min(i,14)*2.2) + "%";
+    layer.style.margin = "0 auto";
+    if(builtUpTo === undefined || i < builtUpTo) layer.classList.add("built");
+    const locked = mode === "reverse" ? i >= sequence.length - inputPos : i < inputPos;
+    if(accepting && locked) layer.classList.add("locked");
+    towerEl.appendChild(layer);
+  });
+  $("towerLabel").textContent = sequence.length
+    ? (mode === "reverse" && accepting ? "Unstack from the top — last sound first" : "The stack — " + sequence.length + " deep")
+    : "";
+}
 function setTilesEnabled(on){ tiles.forEach(t=>t.disabled = !on); }
+function setTipVisible(on){ $("tipCard").style.display = on ? "block" : "none"; }
 function lightTile(i, ms){
   return new Promise(res=>{
     const t = tiles[i]; t.classList.add("lit"); playSound(i);
@@ -241,21 +320,26 @@ function lightTile(i, ms){
 }
 const wait = ms => new Promise(r=>setTimeout(r,ms));
 async function playSequence(){
-  playing = true; accepting = false; setTilesEnabled(false);
+  playing = true; accepting = false; setTilesEnabled(false); setTipVisible(false);
   $("btnReplay").disabled = true; $("btnStart").disabled = true;
-  statusEl.textContent = "Listen…"; subEl.textContent = "Watch the stack play. " + sequence.length + " sound" + (sequence.length>1?"s":"") + " this round.";
-  renderDots();
+  statusEl.textContent = "Listen…";
+  subEl.textContent = (mode==="reverse" ? "It plays forwards. You'll tap it backwards. " : "Watch the stack play. ") + sequence.length + " sound" + (sequence.length>1?"s":"") + " this round.";
+  inputPos = 0; renderDots(); renderTower(0);
   await wait(650);
-  const speed = sequence.length > 9 ? 460 : 560;
-  for(const s of sequence){ await lightTile(s, speed); await wait(170); }
+  // Tempo ramp: deeper stack, quicker playback (560ms → 380ms floor).
+  const speed = Math.max(380, 560 - Math.max(0, sequence.length - 5) * 22);
+  for(let i=0;i<sequence.length;i++){ renderTower(i+1); await lightTile(sequence[i], speed); await wait(160); }
   playing = false; accepting = true; inputPos = 0; setTilesEnabled(true);
-  statusEl.textContent = "Your turn"; subEl.textContent = "Tap the " + sequence.length + " sounds back in order.";
+  statusEl.textContent = mode==="reverse" ? "Your turn — backwards!" : "Your turn";
+  subEl.textContent = mode==="reverse"
+    ? "Tap the " + sequence.length + " sounds in reverse order — last one you heard, first."
+    : "Tap the " + sequence.length + " sounds back in order.";
   $("btnReplay").disabled = replaysLeft <= 0;
-  renderDots();
+  renderDots(); renderTower();
 }
 function startGame(){
   $("result").style.display = "none"; $("shareMsg").textContent = "";
-  gameOver = false; replaysLeft = 1; cleared = 0;
+  gameOver = false; replaysLeft = 1; cleared = 0; replaysUsed = 0;
   if(mode==="daily"){ sequence = dailySequence().slice(0,3); }
   else { sequence = Array.from({length:3}, ()=>Math.floor(Math.random()*6)); }
   renderStats(); playSequence();
@@ -271,21 +355,32 @@ async function nextRound(){
   }
   renderStats();
   statusEl.textContent = "Stacked! +" + SOUNDS[sequence[sequence.length-1]].name;
-  subEl.textContent = "The stack is now " + sequence.length + " deep.";
+  subEl.textContent = "The stack is now " + sequence.length + " deep" + (mode==="reverse" ? " — and you still owe it backwards." : ".");
   await wait(900);
   playSequence();
 }
+function checkBadges(depth, won){
+  if(depth >= 5) award("ear5");
+  if(depth >= 10) award("double10");
+  if(depth >= 15) award("marathon15");
+  if(mode==="reverse" && depth >= 7) award("reverse7");
+  if(mode==="daily" && won) award("daily12");
+  if(depth >= 8 && replaysUsed === 0) award("noreplay8");
+}
 function finish(won){
-  gameOver = true; accepting = false; setTilesEnabled(false);
+  gameOver = true; accepting = false; setTilesEnabled(true); setTipVisible(true);
   $("btnReplay").disabled = true; $("btnStart").disabled = false; $("btnStart").textContent = "▶ Start the stack";
   const depth = won ? sequence.length : cleared;
   if(mode==="endless"){
     if(depth > best){ best = depth; localStorage.setItem("soundstack_best", best); }
+  } else if(mode==="reverse"){
+    if(depth > reverseBest){ reverseBest = depth; localStorage.setItem("soundstack_reverse_best", reverseBest); }
   } else {
     const dailyCleared = won ? 12 : cleared;
     if(dailyCleared > dailyBest){ dailyBest = dailyCleared; localStorage.setItem("soundstack_daily_"+todayKey, dailyCleared); }
   }
-  renderStats(); renderDots();
+  checkBadges(depth, won);
+  renderStats(); renderDots(); renderTower();
   const r = $("result"); r.style.display = "block";
   if(mode==="daily" && won){
     statusEl.textContent = "Daily stack cleared! 🎉";
@@ -295,6 +390,12 @@ function finish(won){
     statusEl.textContent = "The stack fell";
     $("resultBig").textContent = cleared + " / 12 cleared";
     $("resultText").textContent = "You got " + inputPos + " into a stack of " + sequence.length + " before it fell. Same stack all day — try again, it doesn't change.";
+  } else if(mode==="reverse"){
+    statusEl.textContent = "The reverse stack fell";
+    $("resultBig").textContent = depth + " deep, backwards";
+    $("resultText").textContent = depth >= 7 ? "Seven-plus in reverse is serious ear work — most brains quit at 5 backwards."
+      : depth >= 5 ? "Five backwards is where it gets real. Trick: name the sounds out loud as they play, then read your list bottom-up."
+      : "Backwards is brutal at first — name each sound out loud while it plays, then tap your list from the bottom up.";
   } else {
     statusEl.textContent = "The stack fell";
     $("resultBig").textContent = depth + " deep";
@@ -302,13 +403,23 @@ function finish(won){
       : depth >= 7 ? "Solid ears. Most people fall at 6 or 7 — one more run usually cracks 10."
       : "Most people fall at 6 or 7 on their first runs. The trick: hum the stack back under your breath while it plays.";
   }
+  subEl.textContent = "Tiles are live again — practice the sounds, or run it back.";
+}
+function expectedAt(pos){
+  return mode === "reverse" ? sequence[sequence.length - 1 - pos] : sequence[pos];
 }
 function tap(i, el){
-  if(!accepting || playing) return;
-  if(i === sequence[inputPos]){
+  if(playing) return;
+  if(gameOver || !accepting){
+    // Practice pad: before/after a run, tiles just play their sound.
     el.classList.add("lit"); playSound(i);
     setTimeout(()=>el.classList.remove("lit"), 320);
-    inputPos++; renderDots();
+    return;
+  }
+  if(i === expectedAt(inputPos)){
+    el.classList.add("lit"); playSound(i);
+    setTimeout(()=>el.classList.remove("lit"), 320);
+    inputPos++; renderDots(); renderTower();
     if(inputPos >= sequence.length){ cleared = sequence.length; accepting = false; setTilesEnabled(false); nextRound(); }
   } else {
     el.classList.add("wrong"); playSound(i);
@@ -319,32 +430,46 @@ function tap(i, el){
 $("btnStart").addEventListener("click", startGame);
 $("btnAgain").addEventListener("click", startGame);
 $("btnReplay").addEventListener("click", async ()=>{
-  if(playing || replaysLeft<=0) return;
-  replaysLeft--; inputPos = 0; await playSequence();
+  if(playing || replaysLeft<=0 || gameOver) return;
+  replaysLeft--; replaysUsed++; inputPos = 0; await playSequence();
 });
 function setMode(m){
-  mode = m; gameOver = true; sequence = []; inputPos = 0; cleared = 0; accepting = false; setTilesEnabled(false);
-  $("modeEndless").setAttribute("aria-pressed", m==="endless"); $("modeDaily").setAttribute("aria-pressed", m==="daily");
+  mode = m; gameOver = true; sequence = []; inputPos = 0; cleared = 0; accepting = false; setTilesEnabled(true); setTipVisible(true);
+  $("modeEndless").setAttribute("aria-pressed", m==="endless");
+  $("modeDaily").setAttribute("aria-pressed", m==="daily");
+  $("modeReverse").setAttribute("aria-pressed", m==="reverse");
   $("result").style.display = "none";
-  statusEl.textContent = m==="daily" ? "Today's stack: 12 sounds, same for everyone" : "Ready when you are";
-  subEl.textContent = m==="daily" ? "It builds 3, 4, 5… up to the full 12. Clear it once and you're done for the day." : "Press Start — watch the tiles light up, then tap them back in order.";
+  if(m==="daily"){
+    statusEl.textContent = "Today's stack: 12 sounds, same for everyone";
+    subEl.textContent = "It builds 3, 4, 5… up to the full 12. Clear it once and you're done for the day. Tiles are live — practice first if you like.";
+  } else if(m==="reverse"){
+    statusEl.textContent = "Reverse Stack: hear it forwards, tap it backwards";
+    subEl.textContent = "Starts at 3 and grows by one. Last sound first, unstacking the tower from the top. Practice the tiles, then start.";
+  } else {
+    statusEl.textContent = "Ready when you are";
+    subEl.textContent = "Tap any tile to learn its sound first — then press Start and tap the stack back in order.";
+  }
   $("btnStart").disabled = false; $("btnReplay").disabled = true;
-  renderStats(); renderDots();
+  renderStats(); renderDots(); renderTower();
 }
 $("modeEndless").addEventListener("click", ()=>setMode("endless"));
 $("modeDaily").addEventListener("click", ()=>setMode("daily"));
+$("modeReverse").addEventListener("click", ()=>setMode("reverse"));
 $("btnShare").addEventListener("click", async ()=>{
+  const url = "https://questonryan-coder.github.io/sound-stack/";
   const txt = mode==="daily"
-    ? "🎧 Sound Stack (Daily " + todayKey + "): I cleared a " + cleared + "-sound stack in today's daily. Can you hold all 12? https://questonryan-coder.github.io/sound-stack/"
-    : "🎧 Sound Stack: I stacked " + cleared + " ambience sounds from memory before it fell. My best is " + best + ". Beat it: https://questonryan-coder.github.io/sound-stack/";
+    ? "🎧 Sound Stack (Daily " + todayKey + "): I cleared a " + cleared + "-sound stack in today's daily. Can you hold all 12? " + url
+    : mode==="reverse"
+    ? "⏪ Sound Stack REVERSE: I tapped " + cleared + " ambience sounds back in reverse order before it fell. My reverse best is " + reverseBest + ". Try it backwards: " + url
+    : "🎧 Sound Stack: I stacked " + cleared + " ambience sounds from memory before it fell. My best is " + best + ". Beat it: " + url;
   try{ await navigator.clipboard.writeText(txt); $("shareMsg").textContent = "Copied — paste it anywhere."; }
   catch(e){ $("shareMsg").textContent = txt; }
 });
 document.addEventListener("keydown", e=>{
   const i = SOUNDS.findIndex(s=>s.key===e.key);
-  if(i>=0 && accepting) tap(i, tiles[i]);
+  if(i>=0) tap(i, tiles[i]);
 });
-renderStats();
+renderStats(); renderBadges(); renderTower();
 </script>
 </body>
 </html>
